@@ -11,7 +11,7 @@ from alembic.config import Config as AlembicConfig
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import MetaData
-from sqlalchemy.engine.url import make_url
+from sqlalchemy.engine.url import URL, make_url
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.orm import DeclarativeMeta, Mapped, declarative_base, sessionmaker
@@ -62,6 +62,29 @@ async def _check_migration_status(engine: AsyncEngine) -> None:
             )
     except Exception as exc:
         logger.warning("Could not check migration status: %s", exc)
+
+
+async def _check_migration_status_isolated(db_url: URL, *, hide_parameters: bool) -> None:
+    """Run the migration check on a throwaway ``NullPool`` engine.
+
+    ``init()`` may have to run this through ``asyncio.run()`` because no event
+    loop exists yet (module import, CLI start-up). ``asyncio.run()`` closes its
+    temporary loop afterwards, so any connection created there must not be
+    handed back out later: a pooled connection bound to that dead loop would be
+    checked out from the *real* loop and raise ``RuntimeError: ... got Future
+    ... attached to a different loop``.
+
+    ``aiosqlite`` happens to survive that because it creates its futures on the
+    running loop at call time, but ``aiomysql`` binds a stream reader to the
+    loop the connection was created on, so MySQL-backed runs fail on the first
+    query. ``NullPool`` closes the connection instead of pooling it, and the
+    engine is disposed before the loop goes away, so nothing can leak.
+    """
+    engine = create_async_engine(db_url, echo=False, hide_parameters=hide_parameters, poolclass=NullPool)
+    try:
+        await _check_migration_status(engine)
+    finally:
+        await engine.dispose()
 
 
 Session: TypeAlias = AsyncSession
@@ -138,13 +161,16 @@ class DatabaseSessionManager:
         if not check_migration:
             return
 
-        # Check migration status (non-blocking warning only)
+        # Check migration status (non-blocking warning only).
+        # Deliberately kept off the main engine's pool — see
+        # _check_migration_status_isolated().
         try:
             loop = asyncio.get_running_loop()
-            loop.create_task(_check_migration_status(self._engine))
         except RuntimeError:
             # No running event loop — create one
-            asyncio.run(_check_migration_status(self._engine))
+            asyncio.run(_check_migration_status_isolated(self._url, hide_parameters=not config.DEBUG))
+        else:
+            loop.create_task(_check_migration_status_isolated(self._url, hide_parameters=not config.DEBUG))
 
     async def close(self: Self) -> None:
         if self._engine is None:

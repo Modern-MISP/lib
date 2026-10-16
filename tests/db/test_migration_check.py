@@ -1,6 +1,7 @@
 # tests/db/test_migration_check.py
 import logging
 import os
+import re
 from unittest.mock import patch
 
 import pytest
@@ -9,7 +10,7 @@ import sqlalchemy
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from mmisp.db.database import _check_migration_status
+from mmisp.db.database import DatabaseSessionManager, _check_migration_status
 
 
 @pytest_asyncio.fixture
@@ -107,3 +108,36 @@ async def test_bad_alembic_config_logs_warning(sqlite_engine, caplog):
         with caplog.at_level(logging.WARNING, logger="mmisp.db.database"):
             await _check_migration_status(sqlite_engine)
     assert "Could not check migration status" in caplog.text
+
+
+def _idle_pool_connections(manager: DatabaseSessionManager) -> int:
+    match = re.search(r"Connections in pool: (\d+)", manager._engine.pool.status())
+    assert match is not None, f"unexpected pool status: {manager._engine.pool.status()}"
+    return int(match.group(1))
+
+
+def test_init_without_running_loop_leaves_pool_empty(tmp_path):
+    """``init()`` must not leak a connection into the pool when run before any event loop.
+
+    With no loop running, ``init()`` has to drive the migration check through
+    ``asyncio.run()``, which closes its temporary loop on return. A pooled
+    connection created there stays bound to that dead loop, and the first query
+    from the real loop then raises ``RuntimeError: ... got Future ... attached
+    to a different loop`` (aiomysql binds its stream reader to the loop the
+    connection was created on; aiosqlite happens to get away with it).
+    """
+    manager = DatabaseSessionManager(f"sqlite+aiosqlite:///{tmp_path / 'no_loop.db'}")
+    manager.init()
+
+    assert _idle_pool_connections(manager) == 0, (
+        "import-time migration check leaked a connection bound to a throwaway "
+        f"event loop into the pool: {manager._engine.pool.status()}"
+    )
+
+
+def test_init_with_check_migration_disabled_leaves_pool_empty(tmp_path):
+    """``check_migration=False`` is the escape hatch used to disable the check."""
+    manager = DatabaseSessionManager(f"sqlite+aiosqlite:///{tmp_path / 'no_check.db'}")
+    manager.init(check_migration=False)
+
+    assert _idle_pool_connections(manager) == 0

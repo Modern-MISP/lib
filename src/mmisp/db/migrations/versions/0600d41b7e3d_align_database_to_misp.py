@@ -99,6 +99,9 @@ def upgrade() -> None:
 
     # Drop the FK on shadow_attributes that references events.uuid before
     # dropping the index backing it (MySQL requires the index for the FK).
+    # Use raw SQL: batch_alter_table may defer FK drops, which causes
+    # "Cannot drop index ... needed in a foreign key constraint" on MariaDB.
+
     with op.batch_alter_table("shadow_attributes", schema=None) as batch_op:
         batch_op.drop_constraint("fk_shadow_attributes_event_uuid_events", type_="foreignkey")
 
@@ -321,6 +324,9 @@ def downgrade() -> None:
 
     # Drop the FK on shadow_attributes that references events.uuid before
     # dropping the index backing it (MySQL requires the index for the FK).
+    # Use raw SQL: batch_alter_table may defer FK drops, which causes
+    # "Cannot drop index ... needed in a foreign key constraint" on MariaDB.
+
     with op.batch_alter_table("shadow_attributes", schema=None) as batch_op:
         batch_op.drop_constraint("fk_shadow_attributes_event_uuid_events", type_="foreignkey")
 
