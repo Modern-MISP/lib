@@ -32,7 +32,7 @@ dependencies = [
 ]
 
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
   "ruff>=0.3.7",
   "mypy==1.8.0",
@@ -76,11 +76,6 @@ ignore = ["ANN002", "ANN003", "ANN401"]
 
 [tool.coverage.run]
 concurrency = ["greenlet", "thread"]
-include = [
-  "/usr/local/lib/python3.11/site-packages/mmisp/*",
-  "/home/mmisp/.local/lib/python3.11/site-packages/mmisp/*"
-  ]
-
 
 [tool.uv]
 package=true

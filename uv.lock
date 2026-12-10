@@ -511,18 +511,6 @@ wheels = [
 ]
 
 [[package]]
-name = "click"
-version = "8.3.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/57/75/31212c6bf2503fdf920d87fee5d7a86a2e3bcf444984126f13d8e4016804/click-8.3.2.tar.gz", hash = "sha256:14162b8b3b3550a7d479eafa77dfd3c38d9dc8951f6f69c78913a8f9a7540fd5", size = 302856, upload-time = "2026-04-03T19:14:45.118Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e4/20/71885d8b97d4f3dde17b1fdb92dbd4908b00541c5a3379787137285f602e/click-8.3.2-py3-none-any.whl", hash = "sha256:1924d2c27c5653561cd2cae4548d1406039cb79b858b747cfea24924bbc1616d", size = 108379, upload-time = "2026-04-03T19:14:43.505Z" },
-]
-
-[[package]]
 name = "colorama"
 version = "0.4.6"
 source = { registry = "https://pypi.org/simple" }
@@ -983,7 +971,7 @@ name = "importlib-metadata"
 version = "9.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "zipp", marker = "python_full_version < '3.14'" },
+    { name = "zipp" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a9/01/15bb152d77b21318514a96f43af312635eb2500c96b55398d020c93d86ea/importlib_metadata-9.0.0.tar.gz", hash = "sha256:a4f57ab599e6a2e3016d7595cfd72eb4661a5106e787a95bcc90c7105b831efc", size = 56405, upload-time = "2026-03-20T06:42:56.999Z" }
 wheels = [
@@ -1192,7 +1180,7 @@ wheels = [
 
 [[package]]
 name = "mmisp-lib"
-version = "0.13.0"
+version = "0.14.3"
 source = { editable = "." }
 dependencies = [
     { name = "aiodns" },
@@ -1216,10 +1204,9 @@ dependencies = [
     { name = "pyjwt" },
     { name = "python-dotenv" },
     { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "uvicorn" },
 ]
 
-[package.optional-dependencies]
+[package.dev-dependencies]
 dev = [
     { name = "asyncio" },
     { name = "build" },
@@ -1243,36 +1230,38 @@ requires-dist = [
     { name = "aiosqlite", specifier = "==0.20.0" },
     { name = "alembic", specifier = "==1.8.1" },
     { name = "argon2-cffi", specifier = "==23.1.0" },
-    { name = "asyncio", marker = "extra == 'dev'" },
     { name = "bcrypt", specifier = "==4.1.2" },
-    { name = "build", marker = "extra == 'dev'" },
     { name = "cryptography", specifier = "==42.0.5" },
     { name = "fastapi", specifier = ">=0.104.1" },
     { name = "fire" },
     { name = "httpx", specifier = "==0.26.0" },
-    { name = "icecream", marker = "extra == 'dev'" },
     { name = "jinja2", specifier = "~=3.1.4" },
     { name = "libpass", specifier = "==1.9.1.post0" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = "==1.8.0" },
-    { name = "mysql-connector-python", marker = "extra == 'dev'", specifier = "==8.3.0" },
     { name = "nanoid", specifier = "==2.0.0" },
     { name = "packaging" },
-    { name = "pre-commit", marker = "extra == 'dev'", specifier = "==3.6.0" },
     { name = "pydantic", specifier = "==2.11.3" },
     { name = "pydantic-settings", specifier = "==2.9.1" },
     { name = "pygithub" },
     { name = "pyjwt", specifier = "==2.8.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = "==8.3.5" },
-    { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = "==0.26.0" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = "==4.1.0" },
     { name = "python-dotenv", specifier = "==1.0.0" },
-    { name = "respx", marker = "extra == 'dev'", specifier = "==0.20.2" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.3.7" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = "~=2.0.0" },
-    { name = "twine", marker = "extra == 'dev'" },
-    { name = "uvicorn", specifier = "==0.24.0.post1" },
 ]
-provides-extras = ["dev"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "asyncio" },
+    { name = "build" },
+    { name = "icecream" },
+    { name = "mypy", specifier = "==1.8.0" },
+    { name = "mysql-connector-python", specifier = "==8.3.0" },
+    { name = "pre-commit", specifier = "==3.6.0" },
+    { name = "pytest", specifier = "==8.3.5" },
+    { name = "pytest-asyncio", specifier = "==0.26.0" },
+    { name = "pytest-cov", specifier = "==4.1.0" },
+    { name = "respx", specifier = "==0.20.2" },
+    { name = "ruff", specifier = ">=0.3.7" },
+    { name = "twine" },
+]
 
 [[package]]
 name = "more-itertools"
@@ -2341,19 +2330,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c7/24/5f1b3bdffd70275f6661c76461e25f024d5a38a46f04aaca912426a2b1d3/urllib3-2.6.3.tar.gz", hash = "sha256:1b62b6884944a57dbe321509ab94fd4d3b307075e0c2eae991ac71ee15ad38ed", size = 435556, upload-time = "2026-01-07T16:24:43.925Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/39/08/aaaad47bc4e9dc8c725e68f9d04865dbcb2052843ff09c97b08904852d84/urllib3-2.6.3-py3-none-any.whl", hash = "sha256:bf272323e553dfb2e87d9bfd225ca7b0f467b919d7bbd355436d3fd37cb0acd4", size = 131584, upload-time = "2026-01-07T16:24:42.685Z" },
-]
-
-[[package]]
-name = "uvicorn"
-version = "0.24.0.post1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "click" },
-    { name = "h11" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/e5/84/d43ce8fe6b31a316ef0ed04ea0d58cab981bdf7f17f8423491fa8b4f50b6/uvicorn-0.24.0.post1.tar.gz", hash = "sha256:09c8e5a79dc466bdf28dead50093957db184de356fcdc48697bad3bde4c2588e", size = 40102, upload-time = "2023-11-06T06:37:42.283Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/17/4b7a76fffa7babf397481040d8aef2725b2b81ae19f1a31b5ca0c17d49e6/uvicorn-0.24.0.post1-py3-none-any.whl", hash = "sha256:7c84fea70c619d4a710153482c0d230929af7bcf76c7bfa6de151f0a3a80121e", size = 59687, upload-time = "2023-11-06T06:37:37.726Z" },
 ]
 
 [[package]]
