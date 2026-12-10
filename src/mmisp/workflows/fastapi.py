@@ -55,7 +55,9 @@ def json_dict_to_workflow_entity(input: Dict[str, Dict[str, Any]]) -> Workflow:
 
 
 def workflow_entity_to_json_dict(workflow: Workflow) -> Dict[str, Dict[str, Any]]:
-    graph_json = GraphFactory.graph2jsondict(workflow.data)  # type:ignore [arg-type]
+    if workflow.data is None:
+        raise HTTPException(status_code=500, detail="Workflow data is not initialized")
+    graph_json = GraphFactory.graph2jsondict(workflow.data)
     return {
         "Workflow": {
             "id": str(workflow.id),
@@ -89,7 +91,7 @@ def module_entity_to_json_dict(module: Module | Trigger) -> Dict[str, Any]:
         "expect_misp_core_format": False,
         # ignoring the type error here: we already made sure that the
         # module is initialized and thus params is a dict.
-        "params": list(module.params.values()) if hasattr(module, "params") else [],  # type:ignore[union-attr]
+        "params": list(module.params.values()) if hasattr(module, "params") else [],  # ty: ignore[missing-attribute]
         "is_misp_module": False,
         "is_custom": False,
         "icon_class": "",
@@ -132,7 +134,7 @@ def trigger_entity_to_json_dict(trigger: Trigger, workflow: Dict[str, Any], disa
 def __get_config(node: Node) -> str:
     config = "[]"  # FIXME: is list
     if hasattr(node, "configuration"):
-        config = dumps(node.configuration.data)
+        config = dumps(node.configuration.data)  # ty: ignore[missing-attribute]
     return config
 
 
@@ -140,7 +142,7 @@ def __get_support_filters(node: Node) -> bool:
     support_filters = False
     if hasattr(node, "on_demand_filtering_enabled"):
         support_filters = node.on_demand_filtering_enabled
-    return support_filters
+    return bool(support_filters)
 
 
 def log_to_json_dict(log: Log) -> Dict[str, Any]:

@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -8,6 +9,9 @@ from mmisp.db.types import DBUUID
 from mmisp.lib.uuid import uuid
 
 from ..database import Base
+
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import SharingGroupDict, SharingGroupOrgDict, SharingGroupServerDict  # noqa: F401
 
 
 class SharingGroup(Base, UpdateMixin, DictMixin["SharingGroupDict"]):
@@ -22,8 +26,10 @@ class SharingGroup(Base, UpdateMixin, DictMixin["SharingGroupDict"]):
     org_id: Mapped[int] = mapped_column(Integer, index=True)  # the organisation that created the sharing group
     sync_user_id: Mapped[int] = mapped_column(Integer, default=0, index=True)
     active: Mapped[bool] = mapped_column(Boolean, default=False)
-    created: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    modified: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    modified: Mapped[datetime] = mapped_column(
+        DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc)
+    )
     local: Mapped[bool] = mapped_column(Boolean, default=True)
     roaming: Mapped[bool] = mapped_column(Boolean, default=False)
 

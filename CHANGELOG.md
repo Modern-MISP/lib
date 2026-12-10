@@ -15,6 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+
+## 0.14.4
+
+### Changed
+
+* Use ty as typechecker
+* add generated pyi File for sqlalchemy-TypedDict
+
 ## 0.14.3
 
 ### Changed

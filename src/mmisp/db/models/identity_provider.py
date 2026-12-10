@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, DateTime, Integer, String
 
@@ -20,5 +20,7 @@ class OIDCIdentityProvider(Base):
     scope: Mapped[str] = mapped_column(String(255), default="openid")
     """Possibility to add more scopes to be requested from the idp in addition to the default scopes,
     currently not used."""
-    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.utcnow)
-    modified: Mapped[DateTime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created: Mapped[DateTime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    modified: Mapped[DateTime] = mapped_column(
+        DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc)
+    )

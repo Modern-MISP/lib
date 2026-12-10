@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import Boolean, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -9,6 +9,14 @@ from mmisp.db.types import DBUUID, DBListJson
 from mmisp.lib.uuid import uuid
 
 from ..database import Base
+
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import (  # noqa: F401
+        GalaxyClusterDict,
+        GalaxyClusterRelationDict,
+        GalaxyElementDict,
+        GalaxyReferenceDict,
+    )
 
 
 class GalaxyCluster(Base, UpdateMixin, DictMixin["GalaxyClusterDict"]):

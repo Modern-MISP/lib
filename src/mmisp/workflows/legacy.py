@@ -79,8 +79,8 @@ class GraphValidation:
             match error:
                 case UnsupportedWorkflow(id):
                     unsupported.append(graph.nodes[id].id)
-                case MiscellaneousGraphValidationError(_, msg):
-                    errors.append(msg)
+                case MiscellaneousGraphValidationError() as misc_error:
+                    errors.append(misc_error.message)
                 case MissingTrigger():
                     errors.append("Graph is missing a trigger")
                 case ConfigurationError():
@@ -310,7 +310,7 @@ class GraphFactory:
                 # and I have not idea which one is correct when.
                 # For now, I'm not aware of filters being attached to triggers, so let's leave this
                 # for now 🤷
-                ret_val["data"]["saved_filters"] = EMPTY_FILTER
+                ret_val["data"]["saved_filters"] = EMPTY_FILTER  # ty: ignore[invalid-assignment]
                 ret_val["data"]["support_filters"] = False
 
                 # node_uid is only set if it has a value. But it can be empty.
@@ -325,7 +325,7 @@ class GraphFactory:
                     # Also, a version and an empty list `indexed_params`
                     # (as opposed to `params`) exists.
                     ret_val["data"]["module_version"] = version
-                    ret_val["data"]["indexed_params"] = []
+                    ret_val["data"]["indexed_params"] = []  # ty: ignore[invalid-assignment]
 
                     # So far I haven't seen a versioned trigger, so let's
                     # hardcode it that way for now.
@@ -336,7 +336,7 @@ class GraphFactory:
                     ret_val["data"]["description"] = description
                     ret_val["data"]["name"] = name
                     # Also these appear to have an empty list `params`.
-                    ret_val["data"]["params"] = []
+                    ret_val["data"]["params"] = []  # ty: ignore[invalid-assignment]
 
                 return ret_val
             case Module(
@@ -503,7 +503,7 @@ class GraphFactory:
     def __build_node(cls: Type[Self], input: Dict[str, Any]) -> Module | Trigger:
         data = input["data"]
         apperance = Apperance(
-            pos=tuple(map(float, [input["pos_x"], input["pos_y"]])),  # type:ignore[arg-type]
+            pos=(float(input["pos_x"]), float(input["pos_y"])),
             typenode=False,  # no module in legacy misp that sets this to true 🤷
             cssClass=input.get("class", ""),
             nodeUid=data.get("node_uid"),
@@ -511,7 +511,7 @@ class GraphFactory:
 
         if input["data"].get("module_type") == "trigger":
             trigger_cls = NODE_REGISTRY.triggers[data["id"]]
-            return trigger_cls(  # type:ignore[call-arg]
+            return trigger_cls(  # ty: ignore[missing-argument]
                 inputs={},
                 outputs={},
                 graph_id=input["id"],
@@ -522,7 +522,7 @@ class GraphFactory:
 
         module_cls = NODE_REGISTRY.modules[data["id"]]
 
-        return module_cls(  # type:ignore[call-arg]
+        return module_cls(  # ty: ignore[missing-argument]
             inputs={},
             outputs={},
             graph_id=input["id"],

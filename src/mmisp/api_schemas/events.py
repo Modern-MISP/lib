@@ -52,7 +52,7 @@ class GetAllEventsGalaxyCluster(CommonGalaxyCluster):
 
 
 class AddEditGetEventGalaxyCluster(CommonGalaxyCluster):
-    meta: dict[str, list]
+    meta: dict[str, list]  # ty: ignore[incompatible-attribute-override]
 
     GalaxyClusterRelation: list[AddEditGetEventGalaxyClusterRelation] = []
     Org: Organisation | None = None
@@ -376,7 +376,7 @@ class IndexEventsAttributes(BaseModel):
 
 class IndexEventsBody(BaseModel):
     page: PositiveInt | None = None
-    limit: Annotated[int, Field(gt=0, lt=500)] | None = None  # type: ignore
+    limit: Annotated[int, Field(gt=0, lt=500)] | None = None
     sort: int | None = None
     direction: int | None = None
     minimal: bool | None = None

@@ -3,7 +3,7 @@ import contextlib
 import logging
 import os
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from contextvars import ContextVar
 from typing import ClassVar, Self, TypeAlias, TypedDict
 
@@ -13,8 +13,14 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import MetaData
 from sqlalchemy.engine.url import URL, make_url
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, create_async_engine
-from sqlalchemy.orm import DeclarativeMeta, Mapped, declarative_base, sessionmaker
+from sqlalchemy.ext.asyncio import (
+    AsyncConnection,
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+from sqlalchemy.orm import DeclarativeMeta, Mapped, declarative_base
 from sqlalchemy.pool import NullPool
 
 from mmisp.db.config import config
@@ -46,7 +52,7 @@ async def _check_migration_status(engine: AsyncEngine) -> None:
         expected_heads = set(script.get_heads())
 
         def _get_current_heads(connection: object) -> set[str]:
-            ctx = MigrationContext.configure(connection)  # type: ignore[arg-type]
+            ctx = MigrationContext.configure(connection)  # ty: ignore[invalid-argument-type]
             return set(ctx.get_current_heads())
 
         async with engine.connect() as conn:
@@ -95,7 +101,7 @@ Session: TypeAlias = AsyncSession
 # Base = declarative_base()
 
 
-def generate_typeddict_for_model(model_cls: type) -> type[TypedDict]:
+def generate_typeddict_for_model(model_cls: type) -> type:
     hints = model_cls.__annotations__
     #    get_type_hints(model_cls, include_extras=True)
     fields = {}
@@ -103,7 +109,9 @@ def generate_typeddict_for_model(model_cls: type) -> type[TypedDict]:
         if getattr(typ, "__origin__", None) is Mapped:
             inner_type = typ.__args__[0]
             fields[attr] = inner_type
-    td = TypedDict(str(model_cls.__name__) + "Dict", fields)
+    name = f"{model_cls.__name__}Dict"
+    # dynamic TypedDict, cannot be checked statically
+    td = TypedDict(name, fields)  # ty: ignore[mismatched-typeddict-name, invalid-argument-type]
     return td
 
 
@@ -132,10 +140,11 @@ dry_run: ContextVar[bool] = ContextVar("dry_run", default=False)
 
 
 class DatabaseSessionManager:
-    def __init__(self: Self, db_url: str = config.DATABASE_URL) -> None:
+    def __init__(self: Self, db_url: str | None = config.DATABASE_URL) -> None:
         self._engine: AsyncEngine | None = None
-        self._sessionmaker: sessionmaker | None = None
+        self._sessionmaker: async_sessionmaker[AsyncSession] | None = None
 
+        assert db_url is not None
         self._url = make_url(db_url)
 
     def init(self: Self, nullpool: bool = False, check_migration: bool = True) -> None:
@@ -155,9 +164,7 @@ class DatabaseSessionManager:
                 retries += 1
                 print(f"Attempt {retries} failed: {e}")
                 time.sleep(config.RETRY_SLEEP)
-        self._sessionmaker = sessionmaker(
-            autocommit=False, autoflush=False, expire_on_commit=False, bind=self._engine, class_=AsyncSession
-        )
+        self._sessionmaker = async_sessionmaker(autoflush=False, expire_on_commit=False, bind=self._engine)
         if not check_migration:
             return
 
@@ -180,7 +187,7 @@ class DatabaseSessionManager:
         self._sessionmaker = None
 
     @contextlib.asynccontextmanager
-    async def connect(self: Self) -> AsyncIterator[AsyncConnection]:
+    async def connect(self: Self) -> AsyncGenerator[AsyncConnection]:
         if self._engine is None:
             raise Exception(_no_database)
 
@@ -192,7 +199,7 @@ class DatabaseSessionManager:
                 raise
 
     @contextlib.asynccontextmanager
-    async def session(self: Self) -> AsyncIterator[AsyncSession]:
+    async def session(self: Self) -> AsyncGenerator[AsyncSession]:
         if self._sessionmaker is None:
             raise Exception(_no_database)
 
@@ -210,6 +217,7 @@ class DatabaseSessionManager:
     async def create_all(self: Self, engine: AsyncEngine | None = None) -> None:
         if engine is None:
             engine = self._engine
+        assert engine is not None
 
         retries = 0
         while retries < config.MAX_RETRIES:
@@ -231,6 +239,7 @@ class DatabaseSessionManager:
 
 
 async def get_db() -> AsyncIterator[Session]:
+    assert sessionmanager is not None
     async with sessionmanager.session() as session:
         yield session
         if dry_run.get():
@@ -238,6 +247,7 @@ async def get_db() -> AsyncIterator[Session]:
 
 
 async def create_all_models() -> None:
+    assert sessionmanager is not None
     await sessionmanager.create_all()
 
 

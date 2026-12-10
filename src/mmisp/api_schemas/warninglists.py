@@ -103,7 +103,7 @@ class CreateWarninglistBody(BaseModel):
     enabled: bool
     default: bool
     category: WarninglistCategory
-    valid_attributes: list[literal_valid_attribute_types]  # type:ignore[valid-type]
+    valid_attributes: list[literal_valid_attribute_types]
     values: str = Field(min_length=1, max_length=65535)
     model_config = ConfigDict(from_attributes=True)
 

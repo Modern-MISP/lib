@@ -384,7 +384,7 @@ class AddAttributeResponse(BaseModel):
 
 
 class AddAttributeBody(BaseModel):
-    type: literal_valid_attribute_types  # type:ignore[valid-type]
+    type: literal_valid_attribute_types
     value: str | None = None
     value1: str | None = None
     value2: str | None = None
@@ -442,7 +442,7 @@ GetAttributeStatisticsTypesResponseAttrs = {x: Field(default=None) for x in mapp
 GetAttributeStatisticsTypesResponseAttrs["__annotations__"] = {
     x: str | int | None for x in mapper_val_safe_clsname.keys()
 }
-GetAttributeStatisticsTypesResponse = type(  # type: ignore
+GetAttributeStatisticsTypesResponse = type(
     "GetAttributeStatisticsTypesResponse", (BaseModel,), GetAttributeStatisticsTypesResponseAttrs
 )
 
@@ -450,6 +450,6 @@ GetAttributeStatisticsCategoriesResponseAttrs = {x.value: Field(default=None) fo
 GetAttributeStatisticsCategoriesResponseAttrs["__annotations__"] = {
     x.value: str | int | None for x in AttributeCategories
 }
-GetAttributeStatisticsCategoriesResponse = type(  # type: ignore
+GetAttributeStatisticsCategoriesResponse = type(
     "GetAttributeStatisticsCategoriesResponse", (BaseModel,), GetAttributeStatisticsCategoriesResponseAttrs
 )

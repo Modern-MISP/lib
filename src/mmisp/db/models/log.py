@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Self
 
 from sqlalchemy import DateTime, Integer, String, Text
@@ -22,7 +22,7 @@ class Log(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str | None] = mapped_column(Text)
-    created: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     model: Mapped[str] = mapped_column(String(80))
     model_id: Mapped[int] = mapped_column(Integer)
     action: Mapped[str] = mapped_column(String(20))

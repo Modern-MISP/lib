@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import Boolean, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -8,6 +8,9 @@ from mmisp.db.database import Base
 from mmisp.db.mixins import DictMixin
 from mmisp.db.types import DBUUID, DateTimeEpoch, DBListJson, DBObjectJson
 from mmisp.lib.uuid import uuid
+
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import ObjectDict, ObjectTemplateDict, ObjectTemplateElementDict  # noqa: F401
 
 
 class Object(Base, DictMixin["ObjectDict"]):

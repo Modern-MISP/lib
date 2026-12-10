@@ -8,14 +8,12 @@ is implemented.
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Self, Tuple, Union
+from typing import TYPE_CHECKING, Any, Dict, Iterable, List, Optional, Self, Tuple, Union
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 if TYPE_CHECKING:
-    from mmisp.db.database import Base
-
     from .input import Filter, RoamingData, WorkflowInput
     from .modules import ModuleConfiguration, Overhead
 
@@ -524,14 +522,14 @@ class Module(WorkflowNode):
         assert self.is_initialized_for_visual_editor()
         # Ignore the type error here, mypy doesn't realize that is_initialized_for_visual_editor
         # checks for that already.
-        errors = self.configuration.validate(self.params)  # type:ignore[arg-type]
+        errors = self.configuration.validate(self.params)  # ty: ignore[invalid-argument-type]
         if errors != []:
             for e in errors:
                 results.errors.append(ConfigurationError(self, e))
         return results
 
 
-VerbatimWorkflowInput = Union["RoamingData", "Base"]
+VerbatimWorkflowInput = Union["RoamingData", Any]
 
 
 @dataclass(kw_only=True, eq=False)

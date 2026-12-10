@@ -77,7 +77,7 @@ class SearchGetAuthKeysResponse(BaseModel):
 
 class SearchAuthKeyBody(BaseModel):
     page: PositiveInt = 1
-    limit: Annotated[int, Field(gt=0, lt=500)] = 25  # type: ignore
+    limit: Annotated[int, Field(gt=0, lt=500)] = 25
     id: int | None = None
     uuid: str | None = None
     authkey_start: str | None = None
@@ -155,7 +155,7 @@ class AddAuthKeyResponseAuthKey(CreatedExpiration):
     uuid: str
     authkey_start: str
     authkey_end: str
-    expiration: datetime | None
+    expiration: datetime | None  # ty: ignore[incompatible-attribute-override]
     read_only: bool
     user_id: int
     comment: str | None = None

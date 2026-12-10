@@ -2,7 +2,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Annotated, Any, ClassVar, Literal, Self
+from typing import Annotated, Any, ClassVar, Self, TypeAlias
 
 from pydantic import TypeAdapter, ValidationError
 from pydantic.networks import IPvAnyAddress
@@ -2423,7 +2423,7 @@ AttributeType(
 
 mapper_val_safe_clsname = AttributeType.map_dbkey_safe_clsname
 mapper_safe_clsname_val = AttributeType.map_safe_clsname_dbkey
-literal_valid_attribute_types = Literal[tuple([k for k in mapper_val_safe_clsname.keys()])]  # type:ignore[valid-type]
+literal_valid_attribute_types: TypeAlias = str
 default_category = {x.dbkey: x.default_category for x in AttributeType.all_attributes}
 categories = {x.dbkey: x.categories for x in AttributeType.all_attributes}
 

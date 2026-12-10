@@ -120,6 +120,15 @@ ruff:
 ty:
   extends: .ty
 
+model_dicts_up_to_date:
+  stage: test
+  needs: []
+  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
+  script:
+    - uv run python scripts/generate_model_dicts.py --check
+  variables:
+    CONNECTION_INIT: "False"
+
 generate_mkdocs:
   before_script: []
   needs: []

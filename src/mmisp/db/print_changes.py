@@ -45,6 +45,7 @@ def same_index(a, b):  # noqa
 
 async def print_changes() -> None:
     changes = defaultdict(list)
+    assert sessionmanager is not None
     sessionmanager.init()
     assert sessionmanager._engine is not None
     async with sessionmanager._engine.begin() as connection:

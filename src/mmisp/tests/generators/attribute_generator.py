@@ -67,7 +67,7 @@ def generate_attribute_with_tag_relationship() -> AttributeWithTagRelationship:
     for tag in attribute.Tag or []:
         tags.append(
             AttributeTagWithRelationshipType(
-                **tag.dict(), relationship_local=bool(random.getrandbits), relationship_type=generate_random_str()
+                **tag.model_dump(), relationship_local=bool(random.getrandbits), relationship_type=generate_random_str()
             )
         )
 

@@ -47,7 +47,7 @@ def generate_valid_required_tag_data() -> TagCreateBody:
 
 
 def generate_valid_tag_data() -> TagCreateBody:
-    return TagCreateBody(
+    return TagCreateBody(  # ty: ignore[pydantic-discarded-extra-argument]
         name=random_string(),
         colour=random_hexcolour(6),
         exportable=bool(random.getrandbits),
@@ -73,7 +73,7 @@ def generate_get_attribute_tag_response() -> GetAttributeTag:
 def generate_attribute_tag_with_relationship_type() -> AttributeTagWithRelationshipType:
     tag: GetAttributeTag = generate_get_attribute_tag_response()
     return AttributeTagWithRelationshipType(
-        **tag.dict(), relationship_local=bool(random.getrandbits), relationship_type=random_string()
+        **tag.model_dump(), relationship_local=bool(random.getrandbits), relationship_type=random_string()
     )
 
 
@@ -103,7 +103,7 @@ def generate_invalid_tag_data() -> Any:
 def generate_tags(db, number: int = 10) -> list:
     tag_ids = []
     for _ in range(number):
-        new_tag = Tag(**generate_valid_tag_data().dict())
+        new_tag = Tag(**generate_valid_tag_data().model_dump())
         db.add(new_tag)
         db.commit()
         db.refresh(new_tag)
