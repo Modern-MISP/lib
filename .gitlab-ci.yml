@@ -1,3 +1,8 @@
+include:
+  - project: 'KIT/KIT-CERT/gitlab-ci/pipelines'
+    ref: main
+    file: 'python/uv-templates.yml'
+
 default:
   tags:
       - kgr1-instance-mini
@@ -14,38 +19,15 @@ stages:
   - docs
   - release
 
-cache:
-  paths:
-    - .cache/pip
-
-build_image:
-  needs: []
-  before_script: []
-  stage: build_image
-  tags:
-    - kgr1-instance-standard
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  script:
-    - mkdir -p /kaniko/.docker
-    - >-
-      echo '{"auths":{"https://registry.cert.kit.edu/v2/":{"auth": "'$(echo -n ${REGISTRY_USER}:${REGISTRY_PASSWORD} | base64 -w 0)'" }}}' > /kaniko/.docker/config.json
-    - >-
-      /kaniko/executor
-      --context "${CI_PROJECT_DIR}/"
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:$(echo $CI_COMMIT_BRANCH | tr -c '[:alnum:]_' '_')
-      --destination ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:${CI_COMMIT_SHA}
 
 compare_db:
   tags:
       - kgr1-instance-standard
   stage: test
-  image: ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:${CI_COMMIT_SHA}
+  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
   script:
     - while [ ! -f "$MISP_READY_FILE" ]; do sleep 10; done
-    - python -m mmisp.db.print_changes
+    - uv run python -m mmisp.db.print_changes
   services:
     - name: registry.cert.kit.edu/hub/library/mariadb:latest
       alias: db
@@ -80,60 +62,25 @@ compare_db:
 
 test_db_setup:
   stage: test
-  image: ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:${CI_COMMIT_SHA}
+  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
   script:
-    - mmisp-db db-upgrade
+    - uv run mmisp-db db-upgrade
   variables:
-    COVERAGE_FILE: ".coverage.${CI_NODE_INDEX}"
     DATABASE_URL: sqlite+aiosqlite:///mmisp-tests.db?check_same_thread=False
     HASH_SECRET: hO1cfVGuFGsNwGvw9xzxnq5sU
     WORKER_KEY: GcXh5TAq8RxYvdTpdioP0nI20Le
     OWN_URL: http://localhost:4000
     WORKER_URL: https://worker.mmisp.service
     DASHBOARD_URL: https://dashboard.mmisp.service
-  artifacts:
-    paths:
-      - ".coverage.*"
-
-pytest:
-  stage: test
-  image: ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:${CI_COMMIT_SHA}
-  script:
-    - pytest --cov --cov-report= tests/
-  variables:
-    COVERAGE_FILE: ".coverage.${CI_NODE_INDEX}"
-    DATABASE_URL: sqlite+aiosqlite:///mmisp-tests.db?check_same_thread=False
-    HASH_SECRET: hO1cfVGuFGsNwGvw9xzxnq5sU
-    WORKER_KEY: GcXh5TAq8RxYvdTpdioP0nI20Le
-    OWN_URL: http://localhost:4000
-    WORKER_URL: https://worker.mmisp.service
-    DASHBOARD_URL: https://dashboard.mmisp.service
-  artifacts:
-    paths:
-      - ".coverage.*"
-
-pytest_coverage_combine:
-  stage: coverage
-  image: ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:${CI_COMMIT_SHA}
-  script:
-    - coverage combine
-    - coverage xml
-    - coverage report
-  coverage: '/TOTAL.*\s+(\d+%)$/'
-  artifacts:
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage.xml
 
 mariadb:
   tags:
     - concurrent
     - any-image-allowed
   stage: test
-  image: ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:${CI_COMMIT_SHA}
+  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
   script:
-    - mmisp-db db-upgrade
+    - uv run mmisp-db db-upgrade
   services:
     - name: registry.cert.kit.edu/hub/library/mariadb:11.5
       alias: db
@@ -148,20 +95,30 @@ mariadb:
     DEBUG: true
     CHECK_MIGRATION: false
 
-mypy:
-  stage: test
-  image: ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:${CI_COMMIT_SHA}
-  allow_failure: true
-  script:
-    - pip install "sqlalchemy>=2.0"
-    - MYPYPATH=src mypy --explicit-package-bases src/mmisp/
+# using templates
+populate_cache:
+  extends: .populate_cache
+
+pytest:
+  extends: .pytest
+  variables:
+    DATABASE_URL: sqlite+aiosqlite:///mmisp-tests.db?check_same_thread=False
+    HASH_SECRET: hO1cfVGuFGsNwGvw9xzxnq5sU
+    WORKER_KEY: GcXh5TAq8RxYvdTpdioP0nI20Le
+    OWN_URL: http://localhost:4000
+    WORKER_URL: https://worker.mmisp.service
+    DASHBOARD_URL: https://dashboard.mmisp.service
+
+pytest_coverage_combine:
+  extends: .pytest_coverage_combine
+  needs:
+    - pytest
 
 ruff:
-  stage: test
-  image: ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:${CI_COMMIT_SHA}
-  script:
-    - ruff check
-    - ruff format --check
+  extends: .ruff
+
+ty:
+  extends: .ty
 
 generate_mkdocs:
   before_script: []
@@ -181,10 +138,10 @@ generate_mkdocs:
 pypi_release:
   before_script: []
   stage: release
-  image: ${REGISTRY_DOMAIN}/${REGISTRY_PROJECT}/lib:${CI_COMMIT_SHA}
+  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
   script:
-    - python -m build --sdist
-    - twine upload dist/mmisp_lib-*.tar.gz
+    - uv run python -m build --sdist
+    - uv run twine upload dist/mmisp_lib-*.tar.gz
   artifacts:
     paths:
       - site
