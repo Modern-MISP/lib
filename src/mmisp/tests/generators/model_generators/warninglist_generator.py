@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from mmisp.api_schemas.warninglists import (
     WarninglistCategory,
@@ -9,7 +9,7 @@ from mmisp.db.models.warninglist import Warninglist, WarninglistEntry, Warningli
 
 def generate_warninglist() -> Warninglist:
     return Warninglist(
-        name=f"test warninglist {datetime.utcnow()}",
+        name=f"test warninglist {datetime.now(timezone.utc)}",
         type=WarninglistListType.CIDR.value,
         description="test description",
         enabled=True,

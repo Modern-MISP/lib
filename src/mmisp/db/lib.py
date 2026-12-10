@@ -14,4 +14,6 @@ async def get_count_from_select(db: AsyncSession, query: Select) -> int:
     )
     logger.debug("Resulted count query: %s", count_query)
     result = await db.execute(count_query)
-    return result.scalar()
+    count = result.scalar()
+    assert count is not None
+    return count

@@ -18,7 +18,7 @@ class CommonAttribute(BaseModel):
     object_id: int
     object_relation: str | None = None
     category: AttributeCategories
-    type: literal_valid_attribute_types  # type:ignore[valid-type]
+    type: literal_valid_attribute_types
     value: str
     to_ids: bool
     uuid: UUID

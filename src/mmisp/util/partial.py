@@ -1,12 +1,12 @@
 from types import UnionType
-from typing import Any, Type, get_args, get_origin, get_type_hints
+from typing import Any, Type, TypeGuard, get_args, get_origin, get_type_hints
 
 from pydantic import BaseModel, Field, create_model
 
 partial_model_registry: dict[str, Type[BaseModel]] = {}
 
 
-def _is_pydantic_base_model(type_: Type) -> bool:
+def _is_pydantic_base_model(type_: Type) -> TypeGuard[Type[BaseModel]]:
     """Check if the type is a subclass of BaseModel."""
     try:
         return issubclass(type_, BaseModel)
@@ -31,30 +31,30 @@ def _make_optional(type_: Type) -> Any:
         return type_ | None
 
 
-def partial(model: Type[BaseModel]) -> Type[BaseModel]:  # type: ignore
+def partial(model: Type[BaseModel]) -> Type[BaseModel]:
     """Takes a Pydantic model and returns a modified version with every field as optional."""
     new_name = "Partial" + model.__name__
 
     if partial_model_registry.get(new_name):
         return partial_model_registry[new_name]
 
-    fields = {}
+    fields: dict[str, tuple[Any, Any]] = {}
 
-    for field_name, model_field in model.__fields__.items():
-        field_type = get_type_hints(model).get(field_name, model_field.outer_type_)
+    for field_name, model_field in model.model_fields.items():
+        field_type = get_type_hints(model).get(field_name, model_field.annotation)
         optional_field_type = _make_optional(field_type)
 
         default_value = None
 
-        # check if the field has a default value
-        if model_field.default is not None:
-            default_value = model_field.default
-        elif model_field.default_factory is not None:
-            default_value = Field(default_factory=model_field.default_factory)
+        if not model_field.is_required():
+            if model_field.default_factory is not None:
+                default_value = Field(default_factory=model_field.default_factory)
+            elif model_field.default is not None:
+                default_value = model_field.default
 
         fields[field_name] = (optional_field_type, default_value)
 
-    partial_model_registry[new_name] = create_model(new_name, **fields)  # type: ignore
+    partial_model_registry[new_name] = create_model(new_name, **fields)  # ty: ignore[no-matching-overload]
     return partial_model_registry[new_name]
 
 
@@ -62,15 +62,16 @@ def _print_model_attributes(model_cls: Type[BaseModel], indent: int = 0) -> None
     """developer tool: prints model attributes"""
     indent_str = " " * indent
     print(f"{indent_str}{model_cls.__name__}:")
-    for name, field in model_cls.__fields__.items():
-        field_type = field.type_
+    for name, field in model_cls.model_fields.items():
+        field_type = field.annotation
         default = field.default
+        allow_none = (field.annotation is None) or (None in get_args(field.annotation or ()))
 
         try:
             if issubclass(field_type, BaseModel):
-                print(f"{indent_str}  {name}: (Nested Model) Allow_None: {field.allow_none}")
+                print(f"{indent_str}  {name}: (Nested Model) Allow_None: {allow_none}")
                 _print_model_attributes(field_type, indent + 4)
             else:
-                print(f"{indent_str}  {name}: {field_type} (default: {default}) Allow_None: {field.allow_none}")
+                print(f"{indent_str}  {name}: {field_type} (default: {default}) Allow_None: {allow_none}")
         except Exception:
-            print(f"{indent_str}  {name}: {field_type} (default: {default}) Allow_None: {field.allow_none}")
+            print(f"{indent_str}  {name}: {field_type} (default: {default}) Allow_None: {allow_none}")

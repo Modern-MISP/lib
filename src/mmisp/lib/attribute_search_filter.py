@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import and_
+from sqlalchemy import and_, true
 
 from mmisp.db.models.attribute import Attribute
 
@@ -27,7 +27,7 @@ def get_search_filters(
     deleted: bool | None = None,
     **kwargs,
 ) -> ColumnExpressionArgument:
-    cond = [True]  # for empty filters
+    cond = [true()]  # for empty filters
     if value is not None:
         cond.append(Attribute.value == value)
     if value1 is not None:

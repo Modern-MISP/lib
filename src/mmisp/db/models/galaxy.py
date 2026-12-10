@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, Index, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -9,6 +10,9 @@ from mmisp.db.types import DBUUID
 from mmisp.lib.uuid import uuid
 
 from ..database import Base
+
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import GalaxyDict  # noqa: F401
 
 
 class Galaxy(Base, DictMixin["GalaxyDict"], UpdateMixin):
@@ -29,9 +33,9 @@ class Galaxy(Base, DictMixin["GalaxyDict"], UpdateMixin):
     default: Mapped[bool] = mapped_column(Boolean, default=False)
     org_id: Mapped[int] = mapped_column(Integer)
     orgc_id: Mapped[int] = mapped_column(Integer)
-    created: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(timezone.utc))
+    created: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     modified: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc)
+        DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc)
     )
     distribution: Mapped[int] = mapped_column(Integer)
     __table_args__ = (

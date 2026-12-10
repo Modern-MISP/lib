@@ -170,6 +170,7 @@ async def execute_workflow(
         return True, []
 
     graph = workflow.data
+    assert graph is not None
     trigger = _as_trigger(graph.root)
 
     if trigger.disabled:

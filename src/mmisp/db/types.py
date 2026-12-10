@@ -10,7 +10,7 @@ class DBListJson(TypeDecorator):
     impl = Text
 
     def load_dialect_impl(self: Self, dialect: Dialect) -> Any:
-        return dialect.type_descriptor(Text)
+        return dialect.type_descriptor(Text())
 
     def process_bind_param(self: Self, value: Any, dialect: Dialect) -> str | None:
         """Handle value before getting into the DB"""
@@ -36,7 +36,7 @@ class DBObjectJson(TypeDecorator):
     impl = Text
 
     def load_dialect_impl(self: Self, dialect: Dialect) -> Any:
-        return dialect.type_descriptor(Text)
+        return dialect.type_descriptor(Text())
 
     def process_bind_param(self: Self, value: Any, dialect: Dialect) -> str | None:
         """Handle value before getting into the DB"""

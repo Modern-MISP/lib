@@ -1,7 +1,7 @@
-from datetime import date, datetime
-from typing import Self
+from datetime import date, datetime, timezone
+from typing import TYPE_CHECKING, Self
 
-from sqlalchemy import Boolean, Date, ForeignKey, Index, Integer, String, Text, and_, or_
+from sqlalchemy import Boolean, ColumnElement, Date, ForeignKey, Index, Integer, String, Text, and_, false, or_, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.ext.hybrid import hybrid_method
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -17,6 +17,9 @@ from .organisation import Organisation
 from .tag import Tag
 from .user import User
 
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import EventDict, EventTagDict  # noqa: F401
+
 
 class Event(Base, UpdateMixin, DictMixin["EventDict"]):
     __tablename__ = "events"
@@ -24,7 +27,7 @@ class Event(Base, UpdateMixin, DictMixin["EventDict"]):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     uuid: Mapped[str] = mapped_column(DBUUID, default=uuid)
     org_id: Mapped[int] = mapped_column(Integer, ForeignKey(Organisation.id), index=True)
-    date: Mapped[date] = mapped_column(Date, default=datetime.utcnow)
+    date: Mapped[date] = mapped_column(Date, default=lambda: datetime.now(timezone.utc).date())
     info: Mapped[str] = mapped_column(Text)
     user_id: Mapped[int] = mapped_column(Integer, ForeignKey(User.id))
     published: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -128,7 +131,7 @@ class Event(Base, UpdateMixin, DictMixin["EventDict"]):
         )
 
     @can_edit.expression
-    def can_edit(cls: Self, user: User) -> bool:
+    def can_edit(cls: type[Self], user: User) -> ColumnElement[bool]:
         """
         Checks if a user is allowed to modify an event based on
         whether he or someone of his organisation created the event.
@@ -140,11 +143,16 @@ class Event(Base, UpdateMixin, DictMixin["EventDict"]):
         returns:
             true if the user has editing permission
         """
-        condition = []
-        condition.append(user.role.check_permission(Permission.SITE_ADMIN))
-        condition.append(and_(user.id == cls.user_id, user.role.check_permission(Permission.MODIFY)))
-        condition.append(and_(user.org_id == cls.orgc_id, user.role.check_permission(Permission.MODIFY_ORG)))
-        return and_(user is not None, or_(*condition))
+        if user is None:
+            return false()
+        if user.role.check_permission(Permission.SITE_ADMIN):
+            return true()
+        condition: list[ColumnElement[bool]] = []
+        if user.role.check_permission(Permission.MODIFY):
+            condition.append(cls.user_id == user.id)
+        if user.role.check_permission(Permission.MODIFY_ORG):
+            condition.append(cls.orgc_id == user.org_id)
+        return or_(false(), *condition)
         """
         return (
             user is not None  # user is not a worker
@@ -195,7 +203,7 @@ class Event(Base, UpdateMixin, DictMixin["EventDict"]):
             return False  # Something went wrong with the Distribution ID
 
     @can_access.expression
-    def can_access(cls: Self, user: User) -> bool:
+    def can_access(cls: type[Self], user: User | None) -> ColumnElement[bool]:
         """
         Checks if a user is allowed to see and access an event based on
         whether the event is part of the same group or organisation and the publishing status of the event.
@@ -207,13 +215,13 @@ class Event(Base, UpdateMixin, DictMixin["EventDict"]):
         returns:
             true if the user has access permission
         """
-        user_org_id = user.org_id
         if user is None or user.role.check_permission(Permission.SITE_ADMIN):
-            return True  # User is a Worker or Site Admin
+            return true()  # User is a Worker or Site Admin
+        user_org_id = user.org_id
 
-        condition = []
-        condition.append(user.id == cls.user_id)
-        condition.append(user_org_id == cls.org_id)
+        condition: list[ColumnElement[bool]] = []
+        condition.append(cls.user_id == user.id)
+        condition.append(cls.org_id == user_org_id)
 
         condition.append(
             and_(

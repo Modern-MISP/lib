@@ -1,4 +1,5 @@
 from time import time
+from typing import TYPE_CHECKING
 
 from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -7,6 +8,9 @@ from mmisp.db.mixins import DictMixin, UpdateMixin
 
 from ..database import Base
 from .organisation import Organisation
+
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import UserDict  # noqa: F401
 
 
 class User(Base, UpdateMixin, DictMixin["UserDict"]):

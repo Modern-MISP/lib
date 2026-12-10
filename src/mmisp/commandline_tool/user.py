@@ -39,23 +39,19 @@ async def create(session: AsyncSession, email: str, password: str, org: str | in
     await session.commit()
 
 
-async def get_element_id(session: AsyncSession, element: int | str, type: str) -> bool:
-    Class = None
-    if type == "Role":
-        Class = Role
-    elif type == "Organisation":
-        Class = Organisation
+async def get_element_id(session: AsyncSession, element: int | str, type: str) -> int:
+    class_ = Role if type == "Role" else Organisation
 
     if isinstance(element, str):
-        query = select(Class.id).where(Class.name == element)
+        query = select(class_.id).where(class_.name == element)
     else:
-        query = select(Class.id).where(Class.id == element)
+        query = select(class_.id).where(class_.id == element)
 
-    element = await session.execute(query)
-    element = element.scalar_one_or_none()
-    if element is None:
+    result = await session.execute(query)
+    element_id = result.scalar_one_or_none()
+    if element_id is None:
         raise fire.core.FireError(type + " not found")
-    return element
+    return element_id
 
 
 async def check_if_email_exists(session: AsyncSession, email: str) -> bool:
@@ -75,6 +71,8 @@ async def set_email(session: AsyncSession, email: str, new_email: str) -> None:
     query = select(User).where(User.email == email)
     user = await session.execute(query)
     user = user.scalar_one_or_none()
+    if user is None:
+        raise fire.core.FireError("User with email does not exist")
     user.email = new_email
     await session.commit()
 
@@ -85,6 +83,8 @@ async def set_password(session: AsyncSession, email: str, password: str) -> None
     query = select(User).where(User.email == email)
     user = await session.execute(query)
     user = user.scalar_one_or_none()
+    if user is None:
+        raise fire.core.FireError("User with email does not exist")
     user.password = hash_secret(password)
     user.change_pw = True
     await session.commit()
@@ -96,6 +96,8 @@ async def set_role(session: AsyncSession, email: str, role: str | int) -> None:
     query = select(User).where(User.email == email)
     user = await session.execute(query)
     user = user.scalar_one_or_none()
+    if user is None:
+        raise fire.core.FireError("User with email does not exist")
     role_id = await get_element_id(session, role, "Role")
     if role_id == user.role_id:
         raise fire.core.FireError("User already has this role")

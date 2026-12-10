@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import Boolean, Integer, String, Text
 from sqlalchemy.orm import relationship
 
@@ -5,6 +7,9 @@ from mmisp.db.mixins import DictMixin
 from mmisp.db.mypy import Mapped, mapped_column
 
 from ..database import Base
+
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import ServerDict  # noqa: F401
 
 
 class Server(Base, DictMixin["ServerDict"]):

@@ -3,7 +3,7 @@ import typing
 from datetime import datetime
 from typing import Self, Type
 
-from sqlalchemy import BigInteger, Boolean, ForeignKey, Integer, String, Text, and_, or_
+from sqlalchemy import BigInteger, Boolean, ColumnElement, ForeignKey, Integer, String, Text, and_, false, or_, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.ext.hybrid import Comparator, hybrid_method, hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -23,6 +23,8 @@ from .user import User
 if typing.TYPE_CHECKING:
     from sqlalchemy import ColumnExpressionArgument
 
+    from mmisp.db.model_dicts import AttributeDict  # noqa: F401
+
     from .object import Object
 else:
     ColumnExpressionArgument = typing.Any
@@ -34,7 +36,7 @@ class AttributeComparator(Comparator):
     def __init__(self: Self, cls: typing.Any) -> None:
         self.cls = cls
 
-    def __eq__(self: Self, other: typing.Any) -> ColumnExpressionArgument:
+    def __eq__(self: Self, other: typing.Any) -> ColumnElement[bool]:
         # Overriding equality to check if the value matches either value1 or value1 + "|" + value2
         return or_(self.cls.value1 == other, self.cls.value1 + "|" + self.cls.value2 == other)
 
@@ -164,7 +166,7 @@ class Attribute(Base, UpdateMixin, DictMixin["AttributeDict"]):
         return False
 
     @can_edit.expression
-    def can_edit(cls: Self, user: User) -> bool:
+    def can_edit(cls: typing.Type[Self], user: User) -> ColumnElement[bool]:
         """
         Checks if a user is allowed to modify an attribute based on
         whether he or someone of his organisation created the attribute.
@@ -176,14 +178,11 @@ class Attribute(Base, UpdateMixin, DictMixin["AttributeDict"]):
         returns:
             true if the user has editing permission
         """
-        condition = []
-        condition.append(user is None)
-        condition.append(user.role.check_permission(Permission.SITE_ADMIN))
-        condition.append(
-            and_(cls.event.has(Event.orgc_id == user.org_id), user.role.check_permission(Permission.MODIFY_ORG))
-        )
-
-        return or_(*condition)
+        if user is None or user.role.check_permission(Permission.SITE_ADMIN):
+            return true()
+        if user.role.check_permission(Permission.MODIFY_ORG):
+            return cls.event.has(Event.orgc_id == user.org_id)
+        return false()
         """
         return (
             user is None  # user is a worker
@@ -241,7 +240,7 @@ class Attribute(Base, UpdateMixin, DictMixin["AttributeDict"]):
             return False  # Something went wrong with the Distribution ID
 
     @can_access.expression
-    def can_access(cls: Self, user: User | None) -> bool:
+    def can_access(cls: typing.Type[Self], user: User | None) -> ColumnElement[bool]:
         """
         Checks if a user is allowed to see and access an attribute based on
         whether the attribute is part of the same group or organisation and or creating organisation and
@@ -256,7 +255,7 @@ class Attribute(Base, UpdateMixin, DictMixin["AttributeDict"]):
             true if the user has access permission
         """
         if user is None or user.role.check_permission(Permission.SITE_ADMIN):
-            return True  # User is a Worker or Site Admin
+            return true()  # User is a Worker or Site Admin
 
         user_org_id = user.org_id
 
@@ -335,7 +334,7 @@ class AttributeMeta(AutoDictMeta):
         dct["categories"] = categories[mapper_safe_clsname_val[key]]
         dct["default_to_ids"] = to_ids[mapper_safe_clsname_val[key]]
         dct["__mapper_args__"] = {"polymorphic_identity": mapper_safe_clsname_val[key]}
-        return super().__new__(cls, clsname, bases, dct)  # type:ignore[misc]
+        return super().__new__(cls, clsname, bases, dct)  # ty: ignore[invalid-super-argument]
 
 
 for k, _ in mapper_safe_clsname_val.items():

@@ -49,7 +49,7 @@ def generate_valid_object_create_attributes() -> AddAttributeBody:
 
 
 def generate_valid_object_data() -> ObjectCreateBody:
-    return ObjectCreateBody(
+    return ObjectCreateBody(  # ty: ignore[pydantic-discarded-extra-argument]
         name=generate_random_str(),
         meta_category=generate_random_str(),
         description=generate_random_str(),
@@ -85,7 +85,7 @@ def generate_valid_random_object_create_attributes() -> AddAttributeBody:
 
 
 def generate_valid_random_object_data() -> ObjectCreateBody:
-    return ObjectCreateBody(
+    return ObjectCreateBody(  # ty: ignore[pydantic-discarded-extra-argument]
         name=generate_random_str(),
         meta_category=generate_random_str(),
         description=generate_random_str(),
@@ -106,7 +106,7 @@ def generate_valid_random_object_data() -> ObjectCreateBody:
 
 # Generate search data
 def generate_specific_search_query() -> ObjectSearchBody:
-    return ObjectSearchBody(
+    return ObjectSearchBody(  # ty: ignore[pydantic-discarded-extra-argument]
         value=generate_random_str(),
         value1=generate_random_value(),
         eventid="1",
@@ -116,7 +116,7 @@ def generate_specific_search_query() -> ObjectSearchBody:
 
 
 def generate_search_query() -> ObjectSearchBody:
-    return ObjectSearchBody(
+    return ObjectSearchBody(  # ty: ignore[pydantic-discarded-extra-argument]
         object_name=generate_random_str(),
         object_template_uuid=generate_random_str(),
         object_template_version=generate_ids_as_str(),
@@ -150,7 +150,7 @@ def generate_search_query() -> ObjectSearchBody:
 
 # Generate random search data
 def generate_random_search_query() -> ObjectSearchBody:
-    return ObjectSearchBody(
+    return ObjectSearchBody(  # ty: ignore[pydantic-discarded-extra-argument]
         object_name=generate_random_str() if random.choice([True, False]) else None,
         object_template_uuid=generate_random_str() if random.choice([True, False]) else None,
         object_template_version=generate_ids_as_str() if random.choice([True, False]) else None,

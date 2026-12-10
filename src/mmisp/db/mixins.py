@@ -1,9 +1,10 @@
-from typing import Generic, Self, TypeVar
+from collections.abc import Mapping
+from typing import Any, Generic, Self, TypeVar
 
 from sqlalchemy import inspect
 from sqlalchemy.ext.hybrid import hybrid_property
 
-TDict = TypeVar("TDict", bound=dict)
+TDict = TypeVar("TDict", bound=Mapping[str, Any])
 
 
 class DictMixin(Generic[TDict]):
@@ -20,20 +21,20 @@ class DictMixin(Generic[TDict]):
         if omit is None:
             omit = set()
 
-        unloaded = inspect(self).unloaded
-        d = {}
-        for key in self.__mapper__.c.keys():  # type:ignore[attr-defined]
+        unloaded = inspect(self).unloaded  # ty: ignore[missing-union-attribute]
+        d: dict[str, Any] = {}
+        for key in self.__mapper__.c.keys():  # ty: ignore[missing-attribute]
             if key in omit:
                 continue
             if not key.startswith("_") and key not in unloaded:
                 d[key] = getattr(self, key)
 
-        for key, prop in inspect(self.__class__).all_orm_descriptors.items():  # type:ignore[union-attr]
+        for key, prop in inspect(self.__class__).all_orm_descriptors.items():  # ty: ignore[missing-union-attribute]
             if key in omit:
                 continue
             if isinstance(prop, hybrid_property):
                 d[key] = getattr(self, key)
-        return d  # type: ignore
+        return d  # ty: ignore[invalid-explicit-return]
 
 
 class UpdateMixin:
@@ -56,7 +57,7 @@ class UpdateMixin:
         Args:
             **kwargs: Key-value pairs to update the model fields.
         """
-        for key in self.__mapper__.c.keys():  # type:ignore[attr-defined]
+        for key in self.__mapper__.c.keys():  # ty: ignore[missing-attribute]
             if key.startswith("_"):
                 continue
             if key in kwargs:
@@ -64,7 +65,7 @@ class UpdateMixin:
             else:
                 setattr(self, key, None)
 
-        for key, prop in inspect(self.__class__).all_orm_descriptors.items():  # type:ignore[union-attr]
+        for key, prop in inspect(self.__class__).all_orm_descriptors.items():  # ty: ignore[missing-union-attribute]
             if not isinstance(prop, hybrid_property):
                 continue
             if key in kwargs:

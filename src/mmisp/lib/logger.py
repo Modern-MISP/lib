@@ -158,6 +158,7 @@ def add_ajob_db_log(func):  # noqa
         reset_db_log()
         try:
             res = await func(*args, **kwargs)
+            assert sessionmanager is not None
             async with sessionmanager.session() as db:
                 await save_db_log(db)
         except:
@@ -186,6 +187,7 @@ def add_job_db_log(func):  # noqa
         reset_db_log()
         try:
             res = func(*args, **kwargs)
+            assert sessionmanager is not None
             async with sessionmanager.session() as db:
                 await save_db_log(db)
         except:

@@ -59,12 +59,14 @@ def db_revision() -> None:
     expected_heads = set(script.get_heads())
 
     async def _get_current_heads_async() -> set[str]:
+        if config.DATABASE_URL is None:
+            raise fire.core.FireError("Database URL is not configured")
         engine = create_async_engine(config.DATABASE_URL, poolclass=NullPool)
         try:
             async with engine.connect() as conn:
 
                 def _read_heads(connection: object) -> set[str]:
-                    ctx = MigrationContext.configure(connection)  # type: ignore[arg-type]
+                    ctx = MigrationContext.configure(connection)  # ty: ignore[invalid-argument-type]
                     return set(ctx.get_current_heads())
 
                 return await conn.run_sync(_read_heads)

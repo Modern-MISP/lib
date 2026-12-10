@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -13,7 +13,7 @@ class GalaxyClusterBlocklist(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     cluster_uuid: Mapped[str] = mapped_column(String(40), unique=True)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.utcnow)
+    created: Mapped[DateTime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     cluster_info: Mapped[str] = mapped_column(Text)
     comment: Mapped[str | None] = mapped_column(Text)
     cluster_orgc: Mapped[int] = mapped_column(String(255))
@@ -25,7 +25,7 @@ class EventBlocklist(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     event_uuid: Mapped[str] = mapped_column(DBUUID)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.utcnow)
+    created: Mapped[DateTime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     event_info: Mapped[str] = mapped_column(Text)
     comment: Mapped[str | None] = mapped_column(Text)
     event_orgc: Mapped[int] = mapped_column(String(255))
@@ -40,7 +40,7 @@ class OrgBlocklist(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     org_uuid: Mapped[str] = mapped_column(DBUUID)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.utcnow)
+    created: Mapped[DateTime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     org_name: Mapped[str] = mapped_column(String(255))
     comment: Mapped[str | None] = mapped_column(Text)
     __table_args__ = (

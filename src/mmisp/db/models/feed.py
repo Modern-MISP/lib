@@ -1,9 +1,14 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import Boolean, Integer, String, Text
 from sqlalchemy.orm import mapped_column
 
 from mmisp.db.database import Base
 from mmisp.db.mixins import DictMixin, UpdateMixin
 from mmisp.db.mypy import Mapped
+
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import FeedDict  # noqa: F401
 
 
 class Feed(Base, UpdateMixin, DictMixin["FeedDict"]):

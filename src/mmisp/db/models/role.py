@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 from sqlalchemy import Boolean, DateTime, Integer, String
 from sqlalchemy.ext.hybrid import hybrid_property
@@ -10,6 +10,10 @@ from mmisp.db.mypy import mapped_column
 from mmisp.lib.permissions import Permission
 
 from ..database import Base
+
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import RoleDict  # noqa: F401
+
 
 RoleAttrs = {
     "__tablename__": "roles",
@@ -27,7 +31,7 @@ RoleAttrs = {
     "rate_limit_count": mapped_column(Integer, default=0),
 } | {f"perm_{x.value}": mapped_column(Boolean, default=False) for x in Permission}
 
-RoleAttrs["__annotations__"] = (
+RoleAttrs["__annotations__"] = (  # ty: ignore[invalid-assignment]
     {
         "id": Mapped[int],
         "name": Mapped[str],
@@ -56,7 +60,7 @@ RoleAttrs["__annotations__"] = (
 RoleModel = type("RoleModel", (Base,), RoleAttrs)
 
 
-class Role(RoleModel, UpdateMixin, DictMixin["RoleDict"]):  # type:ignore[misc,valid-type]
+class Role(RoleModel, UpdateMixin, DictMixin["RoleDict"]):
     def get_permissions(self: Self) -> set[Permission]:
         d: list[Permission] = []
 

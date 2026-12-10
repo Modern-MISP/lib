@@ -330,7 +330,8 @@ class Filter:
                 # If the extraction failed, we insert the key as done in
                 # legacy MISP, but set it to False.
                 assert isinstance(token, str)
-                target[token] = False  # type:ignore[call-overload]
+                assert isinstance(target, dict)
+                target[token] = False
             elif isinstance(data, list):
                 # Here it gets a little hairy:
                 # this section will be reached if

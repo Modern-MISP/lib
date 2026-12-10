@@ -1,9 +1,14 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import Boolean, Index, Integer, String
 from sqlalchemy.orm import relationship
 
 from mmisp.db.database import Base
 from mmisp.db.mixins import DictMixin, UpdateMixin
 from mmisp.db.mypy import Mapped, mapped_column
+
+if TYPE_CHECKING:
+    from mmisp.db.model_dicts import TagDict  # noqa: F401
 
 
 class Tag(Base, UpdateMixin, DictMixin["TagDict"]):

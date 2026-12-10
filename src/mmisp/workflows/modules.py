@@ -430,7 +430,7 @@ class TriggerUserAfterSave(Trigger):
     blocking: bool = False
     overhead: Overhead = Overhead.LOW
 
-    async def normalize_data(self: Self, _: AsyncSession, input: VerbatimWorkflowInput) -> RoamingData:
+    async def normalize_data(self: Self, db: AsyncSession, input: VerbatimWorkflowInput) -> RoamingData:
         return _normalize_user(input)
 
 
@@ -445,7 +445,7 @@ class TriggerUserBeforeSave(Trigger):
     blocking: bool = True
     overhead: Overhead = Overhead.LOW
 
-    async def normalize_data(self: Self, _: AsyncSession, input: VerbatimWorkflowInput) -> RoamingData:
+    async def normalize_data(self: Self, db: AsyncSession, input: VerbatimWorkflowInput) -> RoamingData:
         return _normalize_user(input)
 
 
@@ -463,7 +463,9 @@ class ModuleIf(ModuleLogic):
             return True, None
         return True, connections[0][1]
 
-    async def _exec(self: Self, payload: "WorkflowInput", db: AsyncSession) -> Tuple[bool, bool]:  # type:ignore[override]
+    async def _exec(  # ty: ignore[incompatible-method-override]
+        self: Self, payload: "WorkflowInput", db: AsyncSession
+    ) -> Tuple[bool, bool]:
         """
         The implementation of the if/else execution. The first return value indicates whether the execution was
         successful, the second the decision whether to go to the yes or to the no next node.
