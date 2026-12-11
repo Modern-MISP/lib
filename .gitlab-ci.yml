@@ -145,12 +145,7 @@ generate_mkdocs:
 
 
 pypi_release:
-  before_script: []
-  stage: release
-  image: ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
-  script:
-    - uv run python -m build --sdist
-    - uv run twine upload dist/mmisp_lib-*.tar.gz
+  extends: .pypi_release
   artifacts:
     paths:
       - site
@@ -160,6 +155,3 @@ pypi_release:
     - if: $CI_COMMIT_BRANCH != "main"
       when: never
     - when: manual
-  variables:
-    TWINE_USERNAME: "__token__"
-    TWINE_PASSWORD: "${PYPI_TOKEN}"

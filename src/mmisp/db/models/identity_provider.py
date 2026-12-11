@@ -20,7 +20,7 @@ class OIDCIdentityProvider(Base):
     scope: Mapped[str] = mapped_column(String(255), default="openid")
     """Possibility to add more scopes to be requested from the idp in addition to the default scopes,
     currently not used."""
-    created: Mapped[DateTime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    modified: Mapped[DateTime] = mapped_column(
+    created: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    modified: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc)
     )

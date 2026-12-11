@@ -1,3 +1,4 @@
+from datetime import datetime
 from time import time
 from typing import TYPE_CHECKING
 
@@ -33,7 +34,7 @@ class User(Base, UpdateMixin, DictMixin["UserDict"]):
     change_pw: Mapped[int] = mapped_column(Integer, default=0)
     contactalert: Mapped[bool] = mapped_column(Boolean, default=False)
     disabled: Mapped[bool] = mapped_column(Boolean, default=False)
-    expiration: Mapped[bool | None] = mapped_column(DateTime, default=None)
+    expiration: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     current_login: Mapped[int | None] = mapped_column(Integer, default=0)
     last_login: Mapped[int | None] = mapped_column(Integer, default=0)
     force_logout: Mapped[bool] = mapped_column(Boolean, default=False)

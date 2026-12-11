@@ -13,10 +13,10 @@ class GalaxyClusterBlocklist(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     cluster_uuid: Mapped[str] = mapped_column(String(40), unique=True)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     cluster_info: Mapped[str] = mapped_column(Text)
     comment: Mapped[str | None] = mapped_column(Text)
-    cluster_orgc: Mapped[int] = mapped_column(String(255))
+    cluster_orgc: Mapped[str] = mapped_column(String(255))
     __table_args__ = ({"extend_existing": True},)
 
 
@@ -25,10 +25,10 @@ class EventBlocklist(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     event_uuid: Mapped[str] = mapped_column(DBUUID)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     event_info: Mapped[str] = mapped_column(Text)
     comment: Mapped[str | None] = mapped_column(Text)
-    event_orgc: Mapped[int] = mapped_column(String(255))
+    event_orgc: Mapped[str] = mapped_column(String(255))
     __table_args__ = (
         Index("ix_event_blocklists_event_uuid", "event_uuid", unique=False),
         {"extend_existing": True},
@@ -40,7 +40,7 @@ class OrgBlocklist(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     org_uuid: Mapped[str] = mapped_column(DBUUID)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
     org_name: Mapped[str] = mapped_column(String(255))
     comment: Mapped[str | None] = mapped_column(Text)
     __table_args__ = (

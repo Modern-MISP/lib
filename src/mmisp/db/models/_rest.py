@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import VARCHAR, Boolean, DateTime, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -14,8 +16,8 @@ class Relationship(Base):
     authors: Mapped[str | None] = mapped_column(Text)
     org_uuid: Mapped[str] = mapped_column(String(40))
     orgc_uuid: Mapped[str] = mapped_column(String(40))
-    created: Mapped[DateTime] = mapped_column(DateTime)
-    modified: Mapped[DateTime] = mapped_column(DateTime)
+    created: Mapped[datetime] = mapped_column(DateTime)
+    modified: Mapped[datetime] = mapped_column(DateTime)
     distribution: Mapped[int] = mapped_column(Integer)
     sharing_group_id: Mapped[int | None] = mapped_column(Integer)
     locked: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -30,7 +32,7 @@ class SightingBlocklist(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     org_uuid: Mapped[str] = mapped_column(String(40))
-    created: Mapped[DateTime] = mapped_column(DateTime)
+    created: Mapped[datetime] = mapped_column(DateTime)
     org_name: Mapped[str] = mapped_column(String(255))
     comment: Mapped[str | None] = mapped_column(Text)
 
@@ -99,7 +101,7 @@ class AuditLog(Base):
     __tablename__ = "audit_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    created: Mapped[DateTime] = mapped_column(DateTime)
+    created: Mapped[datetime] = mapped_column(DateTime)
     user_id: Mapped[int] = mapped_column(Integer)
     org_id: Mapped[int] = mapped_column(Integer)
     authkey_id: Mapped[int | None] = mapped_column(Integer)
@@ -134,8 +136,8 @@ class Thread(Base):
     __tablename__ = "threads"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    date_created: Mapped[DateTime] = mapped_column(DateTime)
-    date_modified: Mapped[DateTime] = mapped_column(DateTime)
+    date_created: Mapped[datetime] = mapped_column(DateTime)
+    date_modified: Mapped[datetime] = mapped_column(DateTime)
     distribution: Mapped[int] = mapped_column(Integer)
     user_id: Mapped[int] = mapped_column(Integer)
     post_count: Mapped[int] = mapped_column(Integer)
@@ -167,8 +169,8 @@ class Opinion(Base):
     authors: Mapped[str | None] = mapped_column(Text)
     org_uuid: Mapped[str] = mapped_column(String(40))
     orgc_uuid: Mapped[str] = mapped_column(String(40))
-    created: Mapped[DateTime] = mapped_column(DateTime)
-    modified: Mapped[DateTime] = mapped_column(DateTime)
+    created: Mapped[datetime] = mapped_column(DateTime)
+    modified: Mapped[datetime] = mapped_column(DateTime)
     distribution: Mapped[int] = mapped_column(Integer)
     sharing_group_id: Mapped[int | None] = mapped_column(Integer)
     locked: Mapped[bool] = mapped_column(Boolean)
@@ -182,7 +184,7 @@ class Bruteforce(Base):
 
     ip: Mapped[str] = mapped_column(String(255), primary_key=True)
     username: Mapped[str] = mapped_column(String(255), primary_key=True)
-    expire: Mapped[DateTime] = mapped_column(DateTime)
+    expire: Mapped[datetime] = mapped_column(DateTime)
 
 
 class Note(Base):
@@ -195,8 +197,8 @@ class Note(Base):
     authors: Mapped[str | None] = mapped_column(Text)
     org_uuid: Mapped[str] = mapped_column(String(40))
     orgc_uuid: Mapped[str] = mapped_column(String(40))
-    created: Mapped[DateTime] = mapped_column(DateTime)
-    modified: Mapped[DateTime] = mapped_column(DateTime)
+    created: Mapped[datetime] = mapped_column(DateTime)
+    modified: Mapped[datetime] = mapped_column(DateTime)
     distribution: Mapped[int] = mapped_column(Integer)
     sharing_group_id: Mapped[int | None] = mapped_column(Integer)
     locked: Mapped[bool] = mapped_column(Boolean)
@@ -356,7 +358,7 @@ class UserLoginProfile(Base):
     __tablename__ = "user_login_profiles"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    created_at: Mapped[DateTime] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime)
     user_id: Mapped[int] = mapped_column(Integer)
     status: Mapped[str | None] = mapped_column(String(191))
     ip: Mapped[str | None] = mapped_column(String(191))
@@ -560,7 +562,7 @@ class AccessLog(Base):
     __tablename__ = "access_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    created: Mapped[DateTime] = mapped_column(DateTime)
+    created: Mapped[datetime] = mapped_column(DateTime)
     user_id: Mapped[int] = mapped_column(Integer)
     org_id: Mapped[int] = mapped_column(Integer)
     authkey_id: Mapped[int | None] = mapped_column(Integer)
@@ -616,8 +618,8 @@ class Collection(Base):
     org_id: Mapped[int] = mapped_column(Integer)
     orgc_id: Mapped[int] = mapped_column(Integer)
     user_id: Mapped[int] = mapped_column(Integer)
-    created: Mapped[DateTime] = mapped_column(DateTime)
-    modified: Mapped[DateTime] = mapped_column(DateTime)
+    created: Mapped[datetime] = mapped_column(DateTime)
+    modified: Mapped[datetime] = mapped_column(DateTime)
     distribution: Mapped[int] = mapped_column(Integer)
     sharing_group_id: Mapped[int | None] = mapped_column(Integer)
     name: Mapped[str] = mapped_column(String(191))
@@ -692,8 +694,8 @@ class Job(Base):
     progress: Mapped[int] = mapped_column(Integer)
     org_id: Mapped[int] = mapped_column(Integer)
     process_id: Mapped[str | None] = mapped_column(String(36))
-    date_created: Mapped[DateTime] = mapped_column(DateTime)
-    date_modified: Mapped[DateTime] = mapped_column(DateTime)
+    date_created: Mapped[datetime] = mapped_column(DateTime)
+    date_modified: Mapped[datetime] = mapped_column(DateTime)
 
 
 class CakeSession(Base):
@@ -709,7 +711,7 @@ class AnalystDataBlocklist(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     analyst_data_uuid: Mapped[str] = mapped_column(String(40))
-    created: Mapped[DateTime] = mapped_column(DateTime)
+    created: Mapped[datetime] = mapped_column(DateTime)
     analyst_data_info: Mapped[str] = mapped_column(Text)
     comment: Mapped[str | None] = mapped_column(Text)
     analyst_data_orgc: Mapped[str] = mapped_column(String(255))
