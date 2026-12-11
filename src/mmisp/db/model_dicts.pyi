@@ -320,7 +320,7 @@ class SharingGroupServerDict(TypedDict, total=False):
 class TagDict(TypedDict, total=False):
     id: int
     name: str
-    colour: int
+    colour: str
     exportable: bool
     org_id: int
     user_id: int
@@ -348,7 +348,7 @@ class UserDict(TypedDict, total=False):
     change_pw: int
     contactalert: bool
     disabled: bool
-    expiration: bool | None
+    expiration: datetime | None
     current_login: int | None
     last_login: int | None
     force_logout: bool

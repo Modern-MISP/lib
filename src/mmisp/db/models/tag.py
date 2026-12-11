@@ -16,7 +16,7 @@ class Tag(Base, UpdateMixin, DictMixin["TagDict"]):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(255))
-    colour: Mapped[int] = mapped_column(String(7))
+    colour: Mapped[str] = mapped_column(String(7))
     exportable: Mapped[bool] = mapped_column(Boolean)
     org_id: Mapped[int] = mapped_column(Integer, default=0, index=True)
     user_id: Mapped[int] = mapped_column(Integer, default=0, index=True)

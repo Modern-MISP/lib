@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+## 0.14.5
+
+### Fixed
+
+* Align some type annotations to database types.
 
 ## 0.14.4
 

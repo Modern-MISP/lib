@@ -19,8 +19,8 @@ class Organisation(Base, DictMixin["OrganisationDict"]):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(255))
-    date_created: Mapped[DateTime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    date_modified: Mapped[DateTime] = mapped_column(
+    date_created: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    date_modified: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc)
     )
     description: Mapped[str | None] = mapped_column(Text, default="")

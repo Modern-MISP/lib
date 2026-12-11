@@ -29,5 +29,5 @@ class ShadowAttribute(Base):
     disable_correlation: Mapped[bool] = mapped_column(Boolean, default=False)
     timestamp: Mapped[int] = mapped_column(Integer, default=0)
     first_seen: Mapped[int | None] = mapped_column(BigInteger)
-    last_seen: Mapped[str | None] = mapped_column(BigInteger)
+    last_seen: Mapped[int | None] = mapped_column(BigInteger)
     __table_args__ = ({"extend_existing": True},)

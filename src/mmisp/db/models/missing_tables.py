@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import Boolean, DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,5 +31,5 @@ class EventTemplate(Base):
     misp_default: Mapped[bool] = mapped_column(Boolean)
     version: Mapped[int] = mapped_column(Integer)
     definition: Mapped[str] = mapped_column(Text)
-    created: Mapped[DateTime] = mapped_column(DateTime)
-    modified: Mapped[DateTime] = mapped_column(DateTime)
+    created: Mapped[datetime] = mapped_column(DateTime)
+    modified: Mapped[datetime] = mapped_column(DateTime)
