@@ -42,14 +42,14 @@ class SightingFiltersBody(BaseModel):
 
 
 class SightingOrganisationResponse(BaseModel):
-    id: int
-    uuid: str
-    name: str
+    id: int | None = None
+    uuid: str | None = None
+    name: str | None = None
 
 
 class SightingAttributesResponse(BaseModel):
     id: int
-    uuid: str
+    uuid: str | None = None
     attribute_id: int
     attribute_uuid: str | None = None
     event_id: int | None = None

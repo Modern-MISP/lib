@@ -109,7 +109,7 @@ class Event(Base, UpdateMixin, DictMixin["EventDict"]):
         return event_tag
 
     @hybrid_method
-    def can_edit(self: Self, user: User) -> bool:
+    def can_edit(self: Self, user: User | None) -> bool:
         """
         Checks if a user is allowed to modify an event based on
         whether he or someone of his organisation created the event.
@@ -131,7 +131,7 @@ class Event(Base, UpdateMixin, DictMixin["EventDict"]):
         )
 
     @can_edit.expression
-    def can_edit(cls: type[Self], user: User) -> ColumnElement[bool]:
+    def can_edit(cls: type[Self], user: User | None) -> ColumnElement[bool]:
         """
         Checks if a user is allowed to modify an event based on
         whether he or someone of his organisation created the event.

@@ -60,8 +60,8 @@ class ObjectSearchBody(BaseModel):
 
 class ObjectWithAttributesResponse(BaseModel):
     id: int
-    uuid: str
-    name: str
+    uuid: str | None = None
+    name: str | None = None
     meta_category: str | None = None
     description: str | None = None
     template_uuid: str | None = None

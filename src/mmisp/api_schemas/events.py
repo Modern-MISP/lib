@@ -36,10 +36,10 @@ class AddEditGetEventGalaxyClusterRelation(BaseModel):
     referenced_galaxy_cluster_id: int
     referenced_galaxy_cluster_uuid: str
     referenced_galaxy_cluster_type: str
-    galaxy_cluster_uuid: str
-    distribution: AttributeDistributionLevels
+    galaxy_cluster_uuid: str | None = None
+    distribution: AttributeDistributionLevels | None = None
     sharing_group_id: int | None = None
-    default: bool
+    default: bool | None = None
     Tag: list[AddEditGetEventGalaxyClusterRelationTag] = []
 
 
@@ -52,7 +52,7 @@ class GetAllEventsGalaxyCluster(CommonGalaxyCluster):
 
 
 class AddEditGetEventGalaxyCluster(CommonGalaxyCluster):
-    meta: dict[str, list]  # ty: ignore[incompatible-attribute-override]
+    meta: dict[str, list] = {}  # ty: ignore[incompatible-attribute-override]
 
     GalaxyClusterRelation: list[AddEditGetEventGalaxyClusterRelation] = []
     Org: Organisation | None = None
@@ -154,20 +154,20 @@ class AddEditGetEventEventReport(BaseModel):
 
 class AddEditGetEventObject(BaseModel):
     id: int
-    name: str
-    meta_category: str
-    description: str
-    template_uuid: str
+    name: str | None = None
+    meta_category: str | None = None
+    description: str | None = None
+    template_uuid: str | None = None
     template_version: str | int
     event_id: int
-    uuid: str
+    uuid: str | None = None
     timestamp: datetime
     distribution: AttributeDistributionLevels
-    sharing_group_id: int
-    comment: str
+    sharing_group_id: int | None = None
+    comment: str | None = None
     deleted: bool
-    first_seen: str | None = None
-    last_seen: str | None = None
+    first_seen: int | None = None
+    last_seen: int | None = None
     ObjectReference: list[str] = []
     Attribute: list[AddEditGetEventAttribute] = []
 
@@ -216,7 +216,7 @@ class AddEditGetEventDetails(BaseModel):
     info: str
     published: bool
     uuid: str
-    attribute_count: int
+    attribute_count: int | None = None
     analysis: str | int
     timestamp: datetime | None = None
     distribution: EventDistributionLevels
@@ -336,7 +336,7 @@ class IndexEventsEventTag(BaseModel):
     tag_id: int
     local: bool
     relationship_type: bool | str | None = None
-    Tag: GetAllEventsEventTagTag
+    Tag: GetAllEventsEventTagTag | None = None
 
 
 class GetAllEventsEventTag(IndexEventsEventTag):
@@ -422,7 +422,7 @@ class GetAllEventsResponse(BaseModel):
     date: str
     published: bool
     analysis: str | int
-    attribute_count: int
+    attribute_count: int | None = None
     timestamp: datetime
     sharing_group_id: int
     proposal_email_lock: bool
@@ -431,15 +431,15 @@ class GetAllEventsResponse(BaseModel):
     publish_timestamp: datetime
     sighting_timestamp: int
     disable_correlation: bool
-    extends_uuid: str
+    extends_uuid: str | None = None
     first_publication: int | None = None
     event_creator_email: str | None = None  # omitted
     protected: bool | None = None
     SharingGroup: MinimalSharingGroup | None = None
-    Org: GetAllEventsOrg
-    Orgc: GetAllEventsOrg
-    GalaxyCluster: list[GetAllEventsGalaxyCluster]
-    EventTag: list[GetAllEventsEventTag]
+    Org: GetAllEventsOrg | None = None
+    Orgc: GetAllEventsOrg | None = None
+    GalaxyCluster: list[GetAllEventsGalaxyCluster] = []
+    EventTag: list[GetAllEventsEventTag] = []
 
     @field_serializer("timestamp", "publish_timestamp")
     def serialize_timestamp(self: Self, timestamp: datetime, _: Any) -> int:

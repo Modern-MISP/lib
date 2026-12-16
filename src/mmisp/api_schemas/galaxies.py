@@ -116,18 +116,18 @@ class ExportGalaxyClusterResponse(BaseModel):
     type: str
     value: str
     tag_name: str
-    description: str
+    description: str | None
     galaxy_id: int
     source: str
     authors: list[str]
-    version: int
+    version: int | None
     distribution: GalaxyDistributionLevels
-    sharing_group_id: int
+    sharing_group_id: int | None
     org_id: int
     orgc_id: int
     default: bool
     locked: bool
-    extends_uuid: str
+    extends_uuid: str | None
     extends_version: int | None
     published: bool
     deleted: bool
@@ -159,18 +159,18 @@ class GalaxyClustersViewResponse(BaseModel):
     type: str
     value: str
     tag_name: str
-    description: str
+    description: str | None
     galaxy_id: int
     source: str
     authors: list[str]
     version: int
     distribution: GalaxyDistributionLevels
-    sharing_group_id: int
+    sharing_group_id: int | None
     org_id: int
     orgc_id: int
     default: bool
     locked: bool
-    extends_uuid: str
+    extends_uuid: str | None
     extends_version: int | None
     published: bool
     deleted: bool
@@ -202,6 +202,7 @@ class DeleteForceUpdateImportGalaxyResponse(BaseModel):
     name: str
     message: str
     url: str
+    errors: str | None = None
     model_config = ConfigDict(from_attributes=True)
 
 

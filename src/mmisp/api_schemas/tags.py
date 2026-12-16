@@ -19,9 +19,9 @@ class TagUpdateBody(BaseModel):
 class TaxonomyPredicateResponse(mmisp.api_schemas.taxonomies.TaxonomyPredicateSchema):
     id: int
     taxonomy_id: int
-    colour: str
-    exclusive: bool
-    numerical_value: int
+    colour: str | None = None
+    exclusive: bool | None = None
+    numerical_value: int | None = None
 
 
 class TagCombinedModel(BaseModel):

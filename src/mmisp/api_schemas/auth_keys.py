@@ -28,7 +28,7 @@ class ViewAuthKeyResponseWrapper(CreatedExpiration):
     authkey_end: str
     read_only: bool
     user_id: int
-    comment: str
+    comment: str | None = None
     allowed_ips: list[str] | None = None
     unique_ips: list[str] | None = []
 
@@ -98,7 +98,7 @@ class EditAuthKeyResponseAuthKey(CreatedExpiration):
     authkey_end: str
     read_only: bool
     user_id: int
-    comment: str
+    comment: str | None = None
     allowed_ips: str | None = None
 
 
@@ -109,7 +109,7 @@ class EditAuthKeyResponseCompleteAuthKey(CreatedExpiration):
     authkey_end: str
     read_only: bool
     user_id: int
-    comment: str
+    comment: str | None = None
     allowed_ips: str | None = None
     unique_ips: list[str] | None = None
 

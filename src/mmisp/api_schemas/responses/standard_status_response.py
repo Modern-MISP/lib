@@ -2,7 +2,7 @@ from pydantic import BaseModel
 
 
 class StandartResponse(BaseModel):
-    name: str
+    name: str | None = None
     message: str
     url: str
 
