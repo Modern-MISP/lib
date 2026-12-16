@@ -82,11 +82,11 @@ class CommonGalaxyCluster(BaseModel):
     type: str
     value: str
     tag_name: str
-    description: str
+    description: str | None
     galaxy_id: int
     source: str
     authors: list[str]
-    version: str | int
+    version: str | int | None = None
     distribution: GalaxyDistributionLevels | None = None
     sharing_group_id: int | None = None
     org_id: int
@@ -98,7 +98,7 @@ class CommonGalaxyCluster(BaseModel):
     published: bool | None = None
     deleted: bool | None = None
     meta: GalaxyClusterMeta | None = None
-    tag_id: int
+    tag_id: int | None = None
     local: bool | None = None
     relationship_type: bool | str = ""
 

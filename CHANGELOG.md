@@ -15,6 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+## 0.14.6
+
+### Changed
+
+* Update Project Readme
+
+### Fixed
+
+* More type alignment for ty checker.
+
+
 ## 0.14.5
 
 ### Fixed

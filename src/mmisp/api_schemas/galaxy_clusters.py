@@ -76,11 +76,11 @@ class GetGalaxyClusterResponse(BaseModel):
     value: str
     tag_name: str
     tag_id: int | None = None
-    description: str
+    description: str | None
     galaxy_id: int
     source: str
     authors: list[str]
-    version: int
+    version: int | None
     distribution: GalaxyDistributionLevels
     sharing_group_id: int | None
     org_id: int
@@ -93,7 +93,7 @@ class GetGalaxyClusterResponse(BaseModel):
     deleted: bool
     RelationshipInbound: list[str] = Field(default_factory=list)
     TargetingClusterRelation: list[str] = Field(default_factory=list)
-    GalaxyElement: list[ExportGalaxyGalaxyElement]
+    GalaxyElement: list[ExportGalaxyGalaxyElement] = Field(default_factory=list)
     Galaxy: GetAllEventsGalaxyClusterGalaxy | None = None
     GalaxyClusterRelation: list[AddEditGetEventGalaxyClusterRelation] = []
     Org: GetOrganisationElement | None = None
@@ -187,7 +187,7 @@ class SearchGalaxyClusterGalaxyClustersDetails(BaseModel):
     galaxy_id: int | None = None
     source: str | None = None
     authors: list[str] | None = None
-    version: str | int
+    version: str | int | None = None
     distribution: str | int | None = None
     sharing_group_id: int | None = None
     org_id: int | None = None

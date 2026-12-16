@@ -1,50 +1,51 @@
-# Modern MISP - API
+# Modern MISP - Lib
 
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-1.0.0-orange.svg)](https://conventionalcommits.org)
 
+This repository contains `mmisp-lib`, the library package shared by the [Modern MISP](https://gitlab.kit.edu/kit/kit-cert/mmisp) API and worker repositories. It provides the core building blocks used by both services, including database models and migrations, API schemas, the workflow engine, the plugin system, and the `mmisp-db` command line tool.
+
+## Packages
+
+- `mmisp.api_schemas` – Pydantic schemas for transferring API data (events, attributes, users, organisations, workflows, ...)
+- `mmisp.db` – SQLAlchemy database models and Alembic migrations
+- `mmisp.lib` – core business logic (attributes, tags, galaxies, permissions, distribution, settings, ...)
+- `mmisp.plugins` – plugin system, including enrichment plugins
+- `mmisp.util` – general utilities (crypto, async download, GitHub access, ...)
+- `mmisp.workflows` – workflow engine (graph, execution, modules, MISP core format, legacy support)
+- `mmisp.commandline_tool` – the `mmisp-db` command line tool (installed as a script entry point)
+
 ## Requirements
 
-- [Docker](https://www.docker.com) `latest-stable`
+- Python `>= 3.11`
+- [Docker](https://www.docker.com) `latest-stable` (for the local MySQL test database)
 
 ## Getting Started
 
-Clone the project and install Python version `3.11.0`. It is recommended to install Python using [pyenv](https://github.com/pyenv/pyenv#installation). Then install all dependencies by typing `make setup` into your terminal and start your local database container using `make up`.
+Install [uv](https://docs.astral.sh/uv/) and install all dependencies by typing `uv sync` into your terminal. Start your local database container using `make up`.
 
-Create a file called `.env` and copy the contents of `.env.example` into it. Finally, start the development server using `make dev`.
+Create a file called `.env` and copy the contents of `.env.example` into it.
 
-You should now be able to access the api on `localhost:4000`.
+The `mmisp-db` tool is installed into the project environment together with the package. Run it with:
 
-To use the commandline tool run `python .\src\mmisp\commandline_tool\main.py --h` from the base directory to view all commands. For detailed information of all commands: `python .\src\mmisp\commandline_tool\main.py --help`.
-For setting up the DB use the commandline tool option for setup and then create your user account. In case you have not created a new organisation yet, please add your account to the setup basic organisation: ghost_org.
+```sh
+uv run mmisp-db -- --help
+```
 
-Run tests using `make test` (local database container required running) or `make test/lite`.
+Available commands include:
 
-## Setting up your IDE
+- Database migrations: `db-migrate`, `db-upgrade`, `db-revision`, `db-current`, `db-stamp`
+- Initial setup: `setup`
+- User management: `create-user`, `change-password`, `change-email`, `change-role`, `delete-user`
+- Organisation management: `create-organisation`, `edit-organisation`, `delete-organisation`
 
-Be sure to use the newly created virtual env as your interpreter (`./venv/bin/python`). Also install the [Ruff](https://docs.astral.sh/ruff/integrations/) extension for your IDE and set `Ruff` as your default code formatter. It is recommended to activate formatting your code on every save.
+To set up the database run `uv run mmisp-db setup` and then create your user account via `uv run mmisp-db create-user`. In case you have not created a new organisation yet, please add your account to the setup basic organisation: `ghost_org`.
 
-## Best Practices
+Run tests using `ENV_FILE=.env.test uv run pytest tests` (local database container required) or `ENV_FILE=.env.test.lite uv run pytest tests` (SQLite-based, no container needed).
 
-### General Guidelines
+## Documentation
 
-The following are some guidelines for writing code, in no particular order:
+Detailed documentation is available in the [`docs`](./docs) directory and can be served with [mkdocs](https://www.mkdocs.org):
 
-- Try to write clean code
-- Use the "early return" pattern, do you really need that `else` block?
-- Add correct types wherever possible, reduce `Any` occurrences as much as possible
-- Reduce database calls
-- Be consistent within your code, and within the rest of the codebase
-- Use whitespace generously, to group and separate lines of code
-- Be explicit, magic is great until it is not
-
-### Endpoint Ordering
-
-Try to order endpoints using CRUD so that the following order is achieved:
-
-- Create a {resource}
-- Read / Get a {resource}
-- Update a {resource}
-- Delete a {resource}
-- Get all {resource}s
-- More niche endpoints
-- Deprecated endpoints
+```sh
+uv run mkdocs serve
+```

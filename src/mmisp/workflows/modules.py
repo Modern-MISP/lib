@@ -7,7 +7,7 @@ that were bundled with legacy MISP.
 from dataclasses import dataclass, field
 from enum import Enum
 from json import dumps
-from typing import Any, Dict, List, Self, Tuple, Type, Union, cast
+from typing import Any, Dict, List, Self, Tuple, Type, TypeVar, Union, cast
 
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -202,7 +202,10 @@ class NodeRegistry:
 NODE_REGISTRY = NodeRegistry()
 
 
-def workflow_node(cls: Type[Module | Trigger]) -> Type[Module | Trigger]:
+_NodeType = TypeVar("_NodeType", bound="Module | Trigger")
+
+
+def workflow_node(cls: Type[_NodeType]) -> Type[_NodeType]:
     """
     Annotation that registers the annotated class in the
     [`NodeRegistry`][mmisp.workflows.modules.NodeRegistry].

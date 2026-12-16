@@ -52,17 +52,17 @@ class ImportTaxonomyFile(BaseModel):
 
 class TaxonomyEntrySchema(BaseModel):
     tag: str
-    expanded: str
-    exclusive_predicate: bool
-    description: str
+    expanded: str | None
+    exclusive_predicate: bool | None
+    description: str | None
     existing_tag: bool | TagAttributesResponse
 
 
 class TaxonomyTagEntrySchema(BaseModel):
     tag: str
-    expanded: str
-    exclusive_predicate: bool
-    description: str
+    expanded: str | None
+    exclusive_predicate: bool | None
+    description: str | None
     existing_tag: bool | TagAttributesResponse
     events: int
     attributes: int
@@ -74,9 +74,9 @@ class GetTagTaxonomyResponse(BaseModel):
     description: str
     version: int
     enabled: bool
-    exclusive: bool
+    exclusive: bool | None
     required: bool
-    highlighted: bool
+    highlighted: bool | None
     entries: list[TaxonomyTagEntrySchema]
     model_config = ConfigDict(from_attributes=True)
 
@@ -87,9 +87,9 @@ class TaxonomyView(BaseModel):
     description: str
     version: int
     enabled: bool
-    exclusive: bool
+    exclusive: bool | None
     required: bool
-    highlighted: bool
+    highlighted: bool | None
 
 
 class ViewTaxonomyResponse(BaseModel):
@@ -105,9 +105,9 @@ class GetIdTaxonomyResponse(BaseModel):
     description: str
     version: int
     enabled: bool
-    exclusive: bool
+    exclusive: bool | None
     required: bool
-    highlighted: bool
+    highlighted: bool | None
     entries: list[TaxonomyEntrySchema]
     model_config = ConfigDict(from_attributes=True)
 
@@ -118,8 +118,8 @@ class GetIdTaxonomyResponseWrapper(BaseModel):
 
 class ExportTaxonomyEntry(BaseModel):
     value: str
-    expanded: str
-    description: str
+    expanded: str | None
+    description: str | None
 
 
 class TaxonomyValueSchema(BaseModel):
@@ -129,15 +129,15 @@ class TaxonomyValueSchema(BaseModel):
 
 class TaxonomyPredicateSchema(BaseModel):
     value: str
-    expanded: str
-    description: str
+    expanded: str | None
+    description: str | None
 
 
 class ExportTaxonomyResponse(BaseModel):
     namespace: str
     description: str
     version: int
-    exclusive: bool
+    exclusive: bool | None
     predicates: list[TaxonomyPredicateSchema]
     values: list[TaxonomyValueSchema]
     model_config = ConfigDict(from_attributes=True)

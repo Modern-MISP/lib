@@ -139,7 +139,7 @@ class Attribute(Base, UpdateMixin, DictMixin["AttributeDict"]):
         return attribute_tag
 
     @hybrid_method
-    def can_edit(self: Self, user: User) -> bool:
+    def can_edit(self: Self, user: User | None) -> bool:
         """
         Checks if a user is allowed to modify an attribute based on
         whether he or someone of his organisation created the attribute.
@@ -166,7 +166,7 @@ class Attribute(Base, UpdateMixin, DictMixin["AttributeDict"]):
         return False
 
     @can_edit.expression
-    def can_edit(cls: typing.Type[Self], user: User) -> ColumnElement[bool]:
+    def can_edit(cls: typing.Type[Self], user: User | None) -> ColumnElement[bool]:
         """
         Checks if a user is allowed to modify an attribute based on
         whether he or someone of his organisation created the attribute.
@@ -193,7 +193,7 @@ class Attribute(Base, UpdateMixin, DictMixin["AttributeDict"]):
         """
 
     @hybrid_method
-    def can_access(self: Self, user: User) -> bool:
+    def can_access(self: Self, user: User | None) -> bool:
         """
         Checks if a user is allowed to see and access an attribute based on
         whether the user  is part of the same group or organisation and/or creater organisation
@@ -210,10 +210,9 @@ class Attribute(Base, UpdateMixin, DictMixin["AttributeDict"]):
         returns:
             true if the user has access permission
         """
-        user_org_id = user.org_id
-
         if user is None or user.role.check_permission(Permission.SITE_ADMIN):
             return True  # User is a Worker or Site Admin
+        user_org_id = user.org_id
         if self.event.user_id == user.id:
             return True  # User is the creator of the event
 
